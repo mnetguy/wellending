@@ -597,7 +597,7 @@ footer ol{padding-left:18px;margin:6px 0 0}
         <label class="en-agree"><input type="checkbox" id="enA1"> [필수] 회원가입과 엔딩노트 보관을 위한 개인정보 수집 · 이용에 동의합니다. 보관 기간: 탈퇴 시까지</label>
         <label class="en-agree"><input type="checkbox" id="enA2"> [선택] 종활 정보 · 제휴 회원 혜택 안내를 받겠습니다.</label>
         <p class="en-msg" id="enMsg" role="status"></p>
-        <div class="en-done" id="enDone" hidden><a class="btn primary" id="enSendMail" href="#">메일로 가입하고 저장 (권장)</a><a class="btn" id="enSendSms" href="#">문자로 가입</a></div></div>
+        <div class="en-done" id="enDone" hidden><a class="btn primary" id="enSendMail" href="#">메일로 가입하고 저장 (권장)</a><a class="btn" id="enSendSms" href="#">문자로 가입</a><button type="button" class="btn" id="enPrint">내 엔딩노트 인쇄 · PDF로 저장</button><button type="button" class="btn" id="enCopy">작성 내용 복사</button></div></div>
       <div class="en-nav"><button type="button" class="btn" id="enPrev" hidden>이전</button><button type="button" class="en-skip" id="enSkip">이 단계 건너뛰기</button><button type="button" class="btn primary" id="enNext">다음</button></div>
     </div>
   </div>
@@ -1320,6 +1320,10 @@ m.textContent="";const d=get();const lines=Object.entries(d).map(([k,x])=>k+": "
 const body="[엔딩노트 신청 · 무료 회원가입]\n성함: "+v("enName")+"\n휴대폰: "+v("enPhone")+"\n이메일: "+v("enMail")+"\n전달받을 가족: "+v("enFam")+"\n필수 동의: 예 / 정보 수신 동의: "+(document.getElementById("enA2").checked?"예":"아니오")+"\n\n--- 작성한 엔딩노트 ---\n"+(lines||"(작성 내용 없음)");
 document.getElementById("enSendMail").href="mailto:mnetguy001@gmail.com?subject="+encodeURIComponent("[엔딩노트 신청] "+v("enName"))+"&body="+encodeURIComponent(body);
 document.getElementById("enSendSms").href="sms:01099207461?body="+encodeURIComponent("[엔딩노트 신청] "+v("enName")+" "+v("enPhone")+" 무료 회원가입 원합니다. 엔딩노트 PDF 받을 메일: "+v("enMail"));
-document.getElementById("enDone").hidden=false;m.style.color="var(--pine)";m.textContent="아래 버튼을 누르면 작성 내용이 담긴 메일이 열립니다. 보내기만 누르시면 가입과 저장이 끝납니다."};
+document.getElementById("enDone").hidden=false;m.style.color="var(--pine)";m.textContent="작성하신 내용은 이 기기에 자동 저장되어 있습니다. 메일이나 문자 버튼을 눌러 보내시면 가입이 끝납니다. PC에서 메일 창이 열리지 않으면 「인쇄 · PDF로 저장」으로 보관하시거나 「작성 내용 복사」 후 mnetguy001@gmail.com으로 보내 주세요."};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("enPrint").onclick=()=>{const d=get(),nm=document.getElementById("enName").value.trim();const rows=Object.entries(d).map(([k,x])=>"<tr><th>"+esc(k)+"</th><td>"+esc(x).replace(/\n/g,"<br>")+"</td></tr>").join("");const w=window.open("","_blank");if(!w){document.getElementById("enMsg").textContent="팝업이 막혀 있습니다. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.";return}
+w.document.write("<!doctype html><html lang=ko><head><meta charset=utf-8><title>나의 엔딩노트</title><style>body{font-family:'Noto Serif KR',serif;max-width:720px;margin:40px auto;padding:0 20px;color:#1f2a24;line-height:1.8}h1{font-size:26px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:10px 8px;text-align:left;vertical-align:top;font-size:16px}th{width:32%;color:#2f5d4a}p{color:#666;font-size:13px}</style></head><body><h1>나의 엔딩노트"+(nm?" · "+esc(nm):"")+"</h1><p>작성일 "+new Date().toLocaleDateString("ko-KR")+" · 웰엔딩 ending.wgmall.co.kr</p><table>"+(rows||"<tr><td>작성한 내용이 없습니다.</td></tr>")+"</table><p>이 노트는 가족에게 바람과 정보를 전하는 기록이며, 법적 효력이 있는 유언장은 아닙니다.</p></body></html>");w.document.close();w.focus();setTimeout(()=>w.print(),400)};
+document.getElementById("enCopy").onclick=async()=>{const d=get();const t="[나의 엔딩노트] "+document.getElementById("enName").value.trim()+" "+document.getElementById("enPhone").value.trim()+"\n"+Object.entries(d).map(([k,x])=>k+": "+x).join("\n");const m=document.getElementById("enMsg");try{await navigator.clipboard.writeText(t);m.textContent="복사했습니다. 메일이나 카카오톡에 붙여넣어 보관하거나 보내 주세요."}catch(e){m.textContent="복사하지 못했습니다. 「인쇄 · PDF로 저장」을 써 주세요."}};
 show(0);document.querySelectorAll('a[href="#note"]').forEach(a=>a.addEventListener("click",()=>show(0)))})();</script>
 </body></html>
